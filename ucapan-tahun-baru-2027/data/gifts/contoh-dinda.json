@@ -1,0 +1,43 @@
+{
+  "recipient": "Dinda",
+  "sender": "Sahabatmu",
+  "openingMsg": "Terima kasih sudah jadi teman cerita terbaik sepanjang 2026. Ada kejutan kecil khusus buat kamu di sini.",
+  "heroQuote": "\"Semoga tahun 2027 membawa lebih banyak tawa, perjalanan seru, dan ketenangan buat setiap langkahmu, Dinda.\"",
+  "songTitle": "Midnight Nocturne",
+  "audioUrl": "",
+  "surpriseText": "Happy New Year 2027, Dinda! 🎉\n\nTerima kasih selalu ada saat suka maupun duka di 2026. Semoga semua target dan impian yang kamu tulis tahun lalu mulai terwujud satu per satu di tahun ini!",
+  "letterText": "Hai Dinda,\n\nTahun 2026 mungkin penuh naik-turun, tapi kamu berhasil melewatinya dengan luar biasa. Jangan lupa tetap jaga kesehatan dan luangkan waktu buat dirimu sendiri.\n\nKalau kapan-kapan butuh teman ngopi atau cerita, pintu selalu terbuka!",
+  "wishes": [
+    "Semoga kesehatan dan rezeki yang lancar selalu mengiringimu sepanjang 2027.",
+    "Semoga semua rencana studi, karier, dan perjalananmu diberi kemudahan.",
+    "Semoga kamu selalu dikelilingi orang-orang yang tulus menyayangimu."
+  ],
+  "bucketList": [
+    {
+      "text": "Ngopi santai sambil lihat sunset bareng",
+      "done": false
+    },
+    {
+      "text": "Road trip minimal sekali di tahun 2027",
+      "done": false
+    },
+    {
+      "text": "Nonton konser atau festival bareng",
+      "done": false
+    }
+  ],
+  "reminders": [
+    "Kamu sudah melangkah jauh, jangan terlalu keras sama diri sendiri.",
+    "Setiap hari baik layak dirayakan meski sederhana."
+  ],
+  "memories": [
+    {
+      "url": "https://placehold.co/400x400/0d1f3c/f5d77f?text=Dinda+1",
+      "caption": "Ngopi sore"
+    },
+    {
+      "url": "https://placehold.co/400x400/071326/fdf8eb?text=Dinda+2",
+      "caption": "Tawa tanpa henti"
+    }
+  ]
+}

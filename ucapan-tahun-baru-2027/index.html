@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Selamat Tahun Baru 2027 — A Portrait Celebration</title>
+  <meta name="description" content="Sebuah ucapan dan kejutan spesial menyambut Tahun Baru 2027." />
+  <meta property="og:title" content="Selamat Tahun Baru 2027" />
+  <meta property="og:description" content="Ada sesuatu yang sudah disiapkan khusus untukmu di bawah langit malam ini." />
+  <meta name="theme-color" content="#020612" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond, Great Vibes, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tone.js untuk melodi piano ambient bawaan -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <!-- Konfigurasi standalone (akan terisi otomatis saat Export HTML Mandiri) -->
+  <script id="app-config">
+    window.__FORCE_VIEWER_ONLY__ = false;
+    window.__EMBEDDED_DATA__ = null;
+  </script>
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- Loading Overlay Halus (mencegah kedipan data default saat memuat link unik) -->
+  <div id="loading-overlay" class="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#020612] text-center px-6 transition-opacity duration-500">
+    <div class="w-10 h-10 rounded-full border-2 border-amber-300/25 border-t-amber-300 animate-spin mb-4"></div>
+    <p id="loading-text" class="text-[11px] uppercase tracking-[0.28em] text-amber-200/85">Menyiapkan Kejutan...</p>
+  </div>
+
+  <!-- Error State Overlay (jika ?to=slug tidak ditemukan atau diblokir CORS file://) -->
+  <div id="error-overlay" class="fixed inset-0 z-[190] hidden items-center justify-center bg-[#020612]/95 backdrop-blur-md p-6">
+    <div class="glass-night rounded-3xl p-7 max-w-sm w-full text-center border border-amber-300/30">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center text-2xl">✨</div>
+      <h2 id="error-title" class="font-serif-lux text-2xl font-semibold text-amber-100 mb-2">Link Tidak Ditemukan</h2>
+      <p id="error-desc" class="text-xs text-slate-300/90 leading-relaxed mb-6">
+        Maaf, ucapan untuk link ini belum tersedia atau alamat tautannya kurang tepat.
+      </p>
+      <a href="./index.html" class="btn-gold-lux inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs tracking-wider uppercase no-underline">
+        Buka Halaman Utama
+      </a>
+    </div>
+  </div>
+
+  <!-- Background Langit Malam -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Celebration Confetti & Fireworks Canvas -->
+  <canvas id="celebration-canvas"></canvas>
+
+  <!-- Hidden Audio Element -->
+  <audio id="bg-audio" loop preload="auto"></audio>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[140] px-4 py-2.5 rounded-full glass-cream text-xs font-semibold tracking-wide opacity-0 pointer-events-none transition-all duration-300 shadow-xl whitespace-nowrap max-w-[90vw] truncate">
+    Selamat Tahun Baru 2027 ✨
+  </div>
+
+  <!-- PORTRAIT MOBILE SHELL (MAX-WIDTH 430px) -->
+  <div class="portrait-stage">
+    <main class="phone-frame">
+
+      <!-- TOP BAR -->
+      <header class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-4 py-3.5 bg-gradient-to-b from-[#020612]/85 to-transparent">
+        <div class="flex items-center gap-2 select-none min-w-0">
+          <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#f5d77f] shrink-0"></span>
+          <span class="text-[11px] uppercase tracking-[0.22em] text-amber-200/90 font-semibold shrink-0">2027</span>
+          <span class="text-amber-300/35 text-[10px] shrink-0">•</span>
+          <span class="text-[10px] tracking-[0.12em] text-slate-300/80 truncate">For <span id="disp-viewer-header-recipient" class="text-amber-100/90 font-medium">Kamu</span></span>
+        </div>
+
+        <button id="viewer-music-pill" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-full glass-night text-amber-200 text-[10px] font-medium hover:border-amber-300/70 transition-all cursor-pointer shrink-0" aria-label="Putar atau jeda musik">
+          <span class="eq-bars" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </span>
+          <span id="viewer-music-label" class="tracking-wider uppercase">Musik</span>
+        </button>
+      </header>
+
+      <!-- SCENE 1: OPENING GIFT BOX -->
+      <section id="scene-1" class="scene custom-scroll active justify-center items-center text-center">
+        <p class="text-[10px] uppercase tracking-[0.35em] text-amber-300/85 mb-2">Sebuah Hadiah Spesial</p>
+        <h1 class="font-serif-lux text-3xl font-semibold text-amber-50 leading-tight mb-2">
+          Untuk <span id="disp-opening-recipient" class="text-gold-gradient italic">Kamu</span>
+        </h1>
+        <p id="disp-opening-msg" class="text-xs text-slate-300/90 max-w-[290px] leading-relaxed mb-9"></p>
+
+        <div id="gift-box-trigger" class="relative mb-9 animate-float cursor-pointer" role="button" tabindex="0" aria-label="Buka kejutan">
+          <div class="absolute inset-0 bg-amber-400/25 blur-3xl rounded-full aura-glow scale-125"></div>
+          <svg class="relative w-36 h-36 drop-shadow-[0_0_26px_rgba(212,175,55,0.45)]" viewBox="0 0 180 180" fill="none">
+            <defs>
+              <linearGradient id="goldStroke" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff4d1"/>
+                <stop offset="50%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8c681d"/>
+              </linearGradient>
+              <linearGradient id="boxFill" x1="90" y1="60" x2="90" y2="160" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(212,175,55,0.22)"/>
+                <stop offset="100%" stop-color="rgba(7,19,38,0.88)"/>
+              </linearGradient>
+            </defs>
+            <rect x="34" y="74" width="112" height="80" rx="10" fill="url(#boxFill)" stroke="url(#goldStroke)" stroke-width="2.5"/>
+            <rect x="24" y="54" width="132" height="24" rx="6" fill="rgba(13,31,60,0.92)" stroke="url(#goldStroke)" stroke-width="2.5"/>
+            <rect x="81" y="54" width="18" height="100" fill="url(#goldStroke)" opacity="0.9"/>
+            <path d="M90 54 C66 20, 32 30, 58 54 Z" fill="rgba(245,215,127,0.24)" stroke="url(#goldStroke)" stroke-width="2.5"/>
+            <path d="M90 54 C114 20, 148 30, 122 54 Z" fill="rgba(245,215,127,0.24)" stroke="url(#goldStroke)" stroke-width="2.5"/>
+            <circle cx="90" cy="52" r="8" fill="#f5d77f"/>
+            <path d="M30 34 L33 27 L36 34 L43 37 L36 40 L33 47 L30 40 L23 37 Z" fill="#f5d77f" opacity="0.9"/>
+            <path d="M148 28 L150 23 L152 28 L157 30 L152 32 L150 37 L148 32 L143 30 Z" fill="#fff4d1" opacity="0.85"/>
+          </svg>
+        </div>
+
+        <button type="button" data-go-scene="2" class="btn-gold-lux px-9 py-3.5 rounded-full text-xs tracking-widest uppercase">
+          Buka Kejutan
+        </button>
+
+        <p id="disp-sender-wrap" class="hidden mt-5 px-3.5 py-1 rounded-full bg-white/5 border border-amber-300/20 text-[10px] tracking-[0.18em] uppercase text-amber-200/80">
+          Dari: <span id="disp-sender" class="font-semibold text-amber-100"></span>
+        </p>
+      </section>
+
+      <!-- SCENE 2: HERO 2027 -->
+      <section id="scene-2" class="scene custom-scroll justify-center items-center text-center">
+        <p class="text-[10px] uppercase tracking-[0.38em] text-amber-300/80 mb-2">A Brand New Chapter</p>
+        <h1 class="font-script text-6xl text-gold-shimmer leading-none">
+          Happy New Year
+        </h1>
+        <p class="font-serif-lux text-5xl font-semibold tracking-[0.2em] text-amber-100 mt-1 mb-5">
+          2027
+        </p>
+
+        <div class="w-20 h-[1px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent mb-5"></div>
+
+        <blockquote id="disp-hero-quote" class="font-serif-lux italic text-lg text-slate-200/95 max-w-[320px] leading-relaxed mb-8"></blockquote>
+
+        <div class="w-full max-w-[300px] space-y-3">
+          <button type="button" data-go-scene="3" class="btn-gold-lux w-full py-3.5 rounded-full text-xs tracking-widest uppercase">
+            Putar Soundtrack
+          </button>
+          <button type="button" data-go-scene="4" class="w-full py-3 rounded-full glass-night text-amber-200 text-xs tracking-widest uppercase hover:border-amber-300/60 transition-all cursor-pointer">
+            Langsung ke Menu →
+          </button>
+        </div>
+      </section>
+
+      <!-- SCENE 3: SOUNDTRACK & SPINNING GOLD VINYL PLAYER -->
+      <section id="scene-3" class="scene custom-scroll justify-center items-center text-center">
+        <p class="text-[10px] uppercase tracking-[0.32em] text-amber-300/80 mb-1">A Soundtrack For You</p>
+        <h2 class="font-script text-4xl text-gold-gradient mb-6">Lagu Tahun Baru</h2>
+
+        <div class="w-full glass-night rounded-3xl p-6 flex flex-col items-center">
+          <div class="relative w-40 h-40 mb-5 flex items-center justify-center">
+            <div class="absolute inset-0 bg-amber-400/18 blur-2xl rounded-full"></div>
+            <div id="hero-vinyl" class="w-40 h-40 rounded-full vinyl-spin vinyl-paused border-2 border-amber-200/70 shadow-2xl flex items-center justify-center"
+              style="background: repeating-radial-gradient(#8f6a1c 0, #f5d77f 2px, #1d1507 5px, #d4af37 8px);">
+              <div class="w-14 h-14 rounded-full bg-[#061124] border-2 border-amber-300/80 flex items-center justify-center shadow-inner">
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-200"></span>
+              </div>
+            </div>
+          </div>
+
+          <h3 id="disp-hero-song" class="font-serif-lux text-2xl font-semibold text-amber-50 truncate max-w-full">Midnight Nocturne</h3>
+          <p id="disp-player-source" class="text-[11px] text-amber-300/80 mt-0.5 mb-5">Melodi Piano Malam 2027</p>
+
+          <div class="w-full mb-5">
+            <input id="audio-progress" type="range" min="0" max="100" value="0" class="gold-progress w-full" aria-label="Posisi lagu" />
+            <div class="flex justify-between text-[10px] text-slate-300/80 mt-1.5 font-mono">
+              <span id="audio-current-time">0:00</span>
+              <span id="audio-duration">0:00</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <button id="btn-restart-audio" type="button" class="w-10 h-10 rounded-full glass-night text-amber-200 flex items-center justify-center cursor-pointer hover:border-amber-300/60" title="Ulangi dari awal" aria-label="Ulangi lagu dari awal">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+
+            <button id="btn-toggle-audio" type="button" class="w-14 h-14 rounded-full btn-gold-lux flex items-center justify-center" aria-label="Putar atau jeda musik">
+              <svg id="hero-play-icon" class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="hero-pause-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+
+            <button type="button" data-go-scene="4" class="w-10 h-10 rounded-full glass-night text-amber-200 flex items-center justify-center cursor-pointer hover:border-amber-300/60" title="Lanjut ke Menu" aria-label="Lanjut ke Menu">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" data-go-scene="4" class="mt-6 btn-gold-lux px-8 py-3 rounded-full text-xs tracking-widest uppercase">
+          Buka Menu Konstelasi →
+        </button>
+      </section>
+
+      <!-- SCENE 4: CONSTELLATION HUB & 6 INTERACTIVE CARDS -->
+      <section id="scene-4" class="scene custom-scroll">
+        <div id="hub-view" class="w-full">
+          <div class="text-center mb-5">
+            <p class="text-[10px] uppercase tracking-[0.32em] text-amber-300/80">What's Waiting For You?</p>
+            <h2 class="font-script text-4xl text-gold-gradient mt-0.5">Pilih Kejutan</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-open-card="surprise" class="glass-night rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-amber-300/60 transition-all cursor-pointer active:scale-95">
+              <span class="w-11 h-11 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl">🎁</span>
+              <span class="font-serif-lux text-lg text-amber-100 font-semibold leading-tight">Surprise</span>
+              <span class="text-[10px] text-amber-300/80">Perayaan meriah</span>
+            </button>
+
+            <button type="button" data-open-card="letter" class="glass-night rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-amber-300/60 transition-all cursor-pointer active:scale-95">
+              <span class="w-11 h-11 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl">💌</span>
+              <span class="font-serif-lux text-lg text-amber-100 font-semibold leading-tight">Surat</span>
+              <span class="text-[10px] text-amber-300/80">Pesan dari hati</span>
+            </button>
+
+            <button type="button" data-open-card="memories" class="glass-night rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-amber-300/60 transition-all cursor-pointer active:scale-95">
+              <span class="w-11 h-11 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl">📸</span>
+              <span class="font-serif-lux text-lg text-amber-100 font-semibold leading-tight">Kenangan</span>
+              <span class="text-[10px] text-amber-300/80">Galeri 2026</span>
+            </button>
+
+            <button type="button" data-open-card="wishes" class="glass-night rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-amber-300/60 transition-all cursor-pointer active:scale-95">
+              <span class="w-11 h-11 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl">✨</span>
+              <span class="font-serif-lux text-lg text-amber-100 font-semibold leading-tight">Harapan</span>
+              <span class="text-[10px] text-amber-300/80">Doa tahun 2027</span>
+            </button>
+
+            <button type="button" data-open-card="bucket" class="glass-night rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-amber-300/60 transition-all cursor-pointer active:scale-95">
+              <span class="w-11 h-11 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl">📝</span>
+              <span class="font-serif-lux text-lg text-amber-100 font-semibold leading-tight">Bucket List</span>
+              <span class="text-[10px] text-amber-300/80">Rencana 2027</span>
+            </button>
+
+            <button type="button" data-open-card="reminders" class="glass-night rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-amber-300/60 transition-all cursor-pointer active:scale-95">
+              <span class="w-11 h-11 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl">💛</span>
+              <span class="font-serif-lux text-lg text-amber-100 font-semibold leading-tight">Pengingat</span>
+              <span class="text-[10px] text-amber-300/80">Kata untukmu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="card-detail-wrap" class="hidden w-full">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <button id="btn-back-hub" type="button" class="inline-flex items-center gap-1.5 text-xs text-amber-200/85 hover:text-amber-100 cursor-pointer">
+              <span>←</span> <span>Kembali ke Menu</span>
+            </button>
+          </div>
+
+          <!-- 1. SURPRISE -->
+          <div id="sec-surprise" class="content-panel hidden">
+            <div class="relative glass-cream festive-frame rounded-3xl p-6 text-center overflow-hidden">
+              <span class="absolute top-3 left-4 text-xl animate-sparkle" style="animation-delay:0.1s">✨</span>
+              <span class="absolute top-3 right-4 text-xl animate-sparkle" style="animation-delay:0.5s">🎉</span>
+              <span class="absolute bottom-3 left-4 text-lg animate-sparkle" style="animation-delay:0.9s">🎆</span>
+              <span class="absolute bottom-3 right-4 text-lg animate-sparkle" style="animation-delay:1.3s">✨</span>
+
+              <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-[#0d1f3c] via-[#173566] to-[#0d1f3c] border border-amber-300/80 text-amber-200 text-[11px] font-semibold tracking-wider shadow-md mb-3">
+                <span>Happy 2027!</span>
+                <span>✨</span>
+              </div>
+
+              <h3 class="font-script text-4xl text-gold-shimmer mb-4 drop-shadow">A Little Surprise</h3>
+
+              <div id="disp-surprise-text" class="font-serif-lux text-[17px] leading-relaxed whitespace-pre-line text-amber-950/90 text-center"></div>
+
+              <div class="w-16 h-[1px] bg-amber-700/35 mx-auto my-5"></div>
+              <p class="font-serif-lux italic text-amber-900 text-sm mb-5">— Spesial untuk <span class="js-recipient">Kamu</span></p>
+
+              <button id="btn-replay-celebration" type="button" class="btn-gold-lux px-6 py-2.5 rounded-full text-xs tracking-wide inline-flex items-center gap-2">
+                <span>Rayakan Lagi!</span>
+                <span>🎆</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. LETTER -->
+          <div id="sec-letter" class="content-panel hidden glass-cream rounded-3xl p-6">
+            <div class="text-center mb-4">
+              <p class="text-[10px] uppercase tracking-[0.3em] text-amber-800/80 mb-1">Surat Kecil</p>
+              <h3 class="font-script text-4xl text-amber-900">For You</h3>
+            </div>
+            <div id="disp-letter-text" class="font-serif-lux text-[17px] leading-relaxed whitespace-pre-line text-amber-950/90 text-left"></div>
+          </div>
+
+          <!-- 3. MEMORIES -->
+          <div id="sec-memories" class="content-panel hidden">
+            <div class="text-center mb-4">
+              <p class="text-[10px] uppercase tracking-[0.3em] text-amber-300/80">Galeri 2026</p>
+              <h3 class="font-script text-4xl text-gold-gradient">Kenangan Indah</h3>
+              <p class="text-[11px] text-slate-300/80 mt-0.5">Ketuk foto untuk memperbesar</p>
+            </div>
+            <div id="memories-gallery" class="grid grid-cols-2 gap-3.5"></div>
+          </div>
+
+          <!-- 4. WISHES -->
+          <div id="sec-wishes" class="content-panel hidden glass-night rounded-3xl p-5">
+            <div class="text-center mb-4">
+              <p class="text-[10px] uppercase tracking-[0.3em] text-amber-300/80">Harapan Baik</p>
+              <h3 class="font-script text-4xl text-gold-gradient">Wishes 2027</h3>
+            </div>
+            <div id="disp-wishes-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 5. BUCKET LIST -->
+          <div id="sec-bucket" class="content-panel hidden glass-night rounded-3xl p-5">
+            <div class="text-center mb-4">
+              <p class="text-[10px] uppercase tracking-[0.3em] text-amber-300/80">Daftar Rencana</p>
+              <h3 class="font-script text-4xl text-gold-gradient">Bucket List 2027</h3>
+              <p class="text-[10px] text-slate-300/80">Ketuk untuk menandai selesai</p>
+            </div>
+            <div id="disp-bucket-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 6. REMINDERS -->
+          <div id="sec-reminders" class="content-panel hidden glass-night rounded-3xl p-5">
+            <div class="text-center mb-4">
+              <p class="text-[10px] uppercase tracking-[0.3em] text-amber-300/80">Words to Remember</p>
+              <h3 class="font-script text-4xl text-gold-gradient">Pengingat</h3>
+            </div>
+            <div id="disp-reminders-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM NAVIGATION DOCK -->
+      <nav class="absolute bottom-3 left-3 right-3 z-30 glass-night rounded-2xl px-2 py-1.5 flex items-center justify-around">
+        <button type="button" data-go-scene="1" id="dock-1" class="dock-btn active">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+          <span>Awal</span>
+        </button>
+        <button type="button" data-go-scene="2" id="dock-2" class="dock-btn">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          <span>2027</span>
+        </button>
+        <button type="button" data-go-scene="3" id="dock-3" class="dock-btn">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+          <span>Musik</span>
+        </button>
+        <button type="button" data-go-scene="4" data-reset-hub="true" id="dock-4" class="dock-btn">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span>Menu</span>
+        </button>
+      </nav>
+
+    </main>
+  </div>
+
+  <!-- LIGHTBOX FOTO -->
+  <div id="lightbox" class="fixed inset-0 z-[90] bg-[#020612]/90 backdrop-blur-md hidden items-center justify-center p-4">
+    <div id="lightbox-card" class="relative max-w-sm w-full bg-[#fdfaf2] p-3 pb-5 rounded-xl border border-amber-300/60 shadow-2xl">
+      <button id="btn-close-lightbox" type="button" class="absolute -top-3 -right-3 w-8 h-8 rounded-full btn-gold-lux flex items-center justify-center text-xs font-bold" aria-label="Tutup foto">✕</button>
+      <img id="lightbox-img" src="" alt="Preview Kenangan" class="w-full max-h-[65vh] object-contain rounded-lg bg-slate-950" />
+      <p id="lightbox-caption" class="font-script text-2xl text-amber-950 text-center mt-2.5"></p>
+    </div>
+  </div>
+
+  <script src="./js/cloud-config.js"></script>
+  <script src="./js/default-data.js"></script>
+  <script src="./js/data-loader.js"></script>
+  <script src="./js/core.js"></script>
+</body>
+</html>
